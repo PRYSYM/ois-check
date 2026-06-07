@@ -1,0 +1,17 @@
+{
+  "name": "@ois/check-cli",
+  "version": "0.1.0",
+  "description": "CLI for @ois/check — fingerprint a file, key, or domain as OIS symbols.",
+  "type": "module",
+  "bin": {
+    "ois-check": "bin/ois-check.js"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "dependencies": {
+    "@ois/check": "0.1.0"
+  },
+  "license": "MIT"
+}
