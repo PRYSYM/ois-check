@@ -8,8 +8,35 @@
 <meta property="og:title" content="ois-check — verify by eye, not by hex" />
 <meta property="og:description" content="Turn any hash into the same handful of symbols. Phishing-resistant login, 'is this really my bank?', verify a download or a call — all offline." />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://prysym.github.io/ois-check/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="ois-check — verify by eye, not by hex" />
+<meta name="twitter:description" content="Turn any hash into the same handful of symbols. Phishing-resistant login, 'is this my bank?', verify a download or a call — all offline." />
+<link rel="canonical" href="https://prysym.github.io/ois-check/" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ois-check",
+  "alternateName": "Safety Symbols",
+  "description": "Turn any hash into the same handful of curated symbols, so a person can verify by eye what they can't verify by reading hex.",
+  "url": "https://prysym.github.io/ois-check/",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Any",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "codeRepository": "https://github.com/PRYSYM/ois-check",
+  "sameAs": ["https://github.com/PRYSYM/ois-check"],
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Open Identity Symbols",
+    "url": "https://prysym.github.io/open-identity-symbols/"
+  }
+}
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -228,8 +255,9 @@ cd site &amp;&amp; python -m http.server 8000   <span class="c"># http://localho
   <div class="wrap">
     <div class="col">
       <span class="brand-sm">🛡️ ois-check</span>
-      <p class="fine">Reuses the Open Identity Symbols pool &amp; SHA-256 derivation verbatim,
-        pointed at non-identity inputs. MIT licensed.</p>
+      <p class="fine">Reuses the <a href="https://prysym.github.io/open-identity-symbols/">Open
+        Identity Symbols</a> pool &amp; SHA-256 derivation verbatim, pointed at non-identity inputs.
+        MIT licensed.</p>
     </div>
     <div class="col">
       <span class="h">Project</span>
@@ -246,7 +274,8 @@ cd site &amp;&amp; python -m http.server 8000   <span class="c"># http://localho
     <div class="col">
       <span class="h">Ecosystem</span>
       <a href="https://github.com/PRYSYM">PRYSYM</a>
-      <a href="https://github.com/PRYSYM/open-identity-symbols">Open Identity Symbols</a>
+      <a href="https://prysym.github.io/open-identity-symbols/">Open Identity Symbols (site)</a>
+      <a href="https://github.com/PRYSYM/open-identity-symbols">OIS on GitHub</a>
     </div>
   </div>
 </footer>

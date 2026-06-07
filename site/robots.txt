@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prysym.github.io/ois-check/sitemap.xml
