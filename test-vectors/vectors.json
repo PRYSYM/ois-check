@@ -1,0 +1,167 @@
+{
+  "spec": "ois-check derivation v0",
+  "algorithm": "SHA-256(canonical input) -> 4 bytes/position -> mod poolSize; identity = OIS exact (3 distinct, full pool)",
+  "note": "Recompute each case with @ois/check and assert expect matches exactly.",
+  "vectors": [
+    {
+      "name": "text-distinct-6",
+      "context": "text",
+      "pool": "distinct",
+      "length": 6,
+      "inputText": "ois-check",
+      "expect": {
+        "symbols": "📱-💈-🐬-📪-💂-🏊",
+        "alias": "mobile-barber-dolphin-clouddale-guardsman-swimmer",
+        "indices": [
+          435,
+          336,
+          276,
+          428,
+          330,
+          206
+        ],
+        "bits": 58.2
+      }
+    },
+    {
+      "name": "text-full-5",
+      "context": "text",
+      "pool": "full",
+      "length": 5,
+      "inputText": "ois-check",
+      "expect": {
+        "symbols": "㈣-㋶-🥢-🗖-🢄",
+        "alias": "brasscap-browncreek-chopsticks-maximize-coralhive",
+        "indices": [
+          2748,
+          2959,
+          4643,
+          4139,
+          4509
+        ],
+        "bits": 62
+      }
+    },
+    {
+      "name": "text-clear-6",
+      "context": "text",
+      "pool": "clear",
+      "length": 6,
+      "inputText": "ois-check",
+      "expect": {
+        "symbols": "⛧-🥣-🐺-🧡-☁-🦜",
+        "alias": "blackgorge-creamdune-wolf-creamhive-cloud-parrot",
+        "indices": [
+          306,
+          1267,
+          637,
+          1393,
+          97,
+          1324
+        ],
+        "bits": 62.9
+      }
+    },
+    {
+      "name": "domain-normalize",
+      "context": "domain",
+      "pool": "distinct",
+      "length": 6,
+      "inputText": "HTTPS://Example.COM/path?q=1",
+      "expect": {
+        "symbols": "🍼-🍩-🤥-🏺-💷-📿",
+        "alias": "baby-doughnut-lying-amphora-cloudbow-prayer",
+        "indices": [
+          141,
+          122,
+          613,
+          231,
+          380,
+          447
+        ],
+        "bits": 58.2
+      }
+    },
+    {
+      "name": "bytes-distinct-6",
+      "context": "bytes",
+      "pool": "distinct",
+      "length": 6,
+      "inputHex": "00112233445566778899aabbccddeeff",
+      "expect": {
+        "symbols": "🥹-🌟-💬-🤺-🥺-🧃",
+        "alias": "creamflare-glowing-speech-fencer-creamflow-beverage",
+        "indices": [
+          695,
+          62,
+          369,
+          634,
+          696,
+          768
+        ],
+        "bits": 58.2
+      }
+    },
+    {
+      "name": "spki-identity",
+      "context": "spki",
+      "pool": "full",
+      "length": 3,
+      "inputHex": "3059301306072a8648ce3d020106082a8648ce3d0301070342000411111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+      "expect": {
+        "symbols": "🔏-↗-𝇞",
+        "alias": "lock-acid-kievan",
+        "indices": [
+          3945,
+          7,
+          5372
+        ],
+        "bits": 37.2
+      }
+    },
+    {
+      "name": "ssh-ed25519",
+      "context": "ssh-key",
+      "pool": "distinct",
+      "length": 6,
+      "inputText": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAbCdEfGhIjKlMnOpQrStUvWxYz0123456789ab user@host",
+      "expect": {
+        "symbols": "🦋-🚆-🤩-🍈-🔮-🍸",
+        "alias": "butterfly-train-grinning-melon-crystal-cocktail",
+        "indices": [
+          713,
+          513,
+          617,
+          90,
+          491,
+          137
+        ],
+        "bits": 58.2
+      }
+    },
+    {
+      "name": "bind-v0",
+      "context": "bind",
+      "pool": "distinct",
+      "length": 6,
+      "bind": {
+        "origin": "https://examplebank.com",
+        "challengeHex": "a1b2c3d4",
+        "spkiHex": "deadbeef"
+      },
+      "expect": {
+        "symbols": "🌓-🧪-🦺-🥨-🚠-📳",
+        "alias": "claybear-test-creamgate-pretzel-cobaltcreek-vibration",
+        "indices": [
+          50,
+          806,
+          759,
+          678,
+          539,
+          437
+        ],
+        "bits": 58.2
+      }
+    }
+  ]
+}
