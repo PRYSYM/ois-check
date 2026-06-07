@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ois-check · Safety Symbols</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #14171f;
+    --panel-2: #1b1f29;
+    --line: #262b37;
+    --ink: #e8ecf4;
+    --muted: #8a93a6;
+    --faint: #5b6577;
+    --accent: #7cf5c4;
+    --accent-dim: #2f6b57;
+    --warn: #ffb86b;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 32px 20px 80px; }
+  .wrap { width: 100%; max-width: 760px; }
+
+  header { margin-bottom: 22px; }
+  .kicker { font: 600 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase;
+    color: var(--accent-dim); }
+  h1 { font-size: 26px; margin: 8px 0 4px; font-weight: 650; letter-spacing: -.01em; }
+  .sub { color: var(--muted); font-size: 14px; max-width: 60ch; }
+  .sub b { color: var(--ink); font-weight: 600; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; margin-top: 18px; }
+
+  /* symbol stage */
+  .stage { background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 16px; padding: 30px 20px 22px;
+    text-align: center; overflow: hidden; }
+  .symbols { font-size: clamp(38px, 11vw, 76px); line-height: 1.15; letter-spacing: .04em;
+    min-height: 1.2em; display: flex; flex-wrap: wrap; justify-content: center; gap: .12em; }
+  .sym { display: inline-block; transition: transform .18s ease; }
+  .sym.flip { animation: pop .32s ease; }
+  @keyframes pop { 0% { transform: translateY(-10px) scale(.6); opacity: 0; }
+    60% { transform: translateY(0) scale(1.12); } 100% { transform: none; } }
+  .aliases { margin-top: 12px; font: 500 14px/1.4 var(--mono); color: var(--accent);
+    word-break: break-word; }
+  .placeholder { color: var(--faint); font-size: 17px; font-family: system-ui; }
+  .rawfp { margin-top: 14px; font: 11px/1.5 var(--mono); color: var(--faint);
+    word-break: break-all; }
+  .rawfp span { color: var(--muted); }
+  .compare { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 9px; }
+  .compare:empty { display: none; }
+  .crow { display: flex; gap: 10px; align-items: baseline; justify-content: center; flex-wrap: wrap; }
+  .crow .cl { font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--faint); min-width: 64px; text-align: right; }
+  .crow .cs { font-size: 22px; letter-spacing: .04em; }
+  .crow .cb { font: 11px var(--mono); color: var(--faint); }
+
+  /* controls */
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row + .row { margin-top: 14px; }
+  label.lbl { font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); }
+  textarea { width: 100%; min-height: 92px; resize: vertical; background: var(--bg);
+    color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    font: 14px/1.5 var(--mono); }
+  textarea:focus, .seg button:focus-visible { outline: 2px solid var(--accent-dim); outline-offset: 1px; }
+
+  .seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 9px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    padding: 6px 11px; border-radius: 6px; font: 600 13px/1 var(--mono); }
+  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--accent); }
+
+  .btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+    cursor: pointer; padding: 8px 13px; border-radius: 9px; font: 600 13px system-ui; }
+  .btn:hover { border-color: var(--accent-dim); }
+  .btn.ghost { background: transparent; color: var(--muted); }
+
+  .meter { margin-left: auto; text-align: right; font: 12px/1.3 var(--mono); color: var(--muted); }
+  .meter b { color: var(--ink); }
+  .bits-bar { height: 4px; width: 120px; background: var(--line); border-radius: 99px;
+    margin-top: 5px; overflow: hidden; }
+  .bits-bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+
+  .drop { margin-top: 10px; border: 1px dashed var(--line); border-radius: 10px;
+    padding: 14px; text-align: center; color: var(--faint); font-size: 13px; }
+  .drop.hot { border-color: var(--accent); color: var(--accent); background: #0f1520; }
+  .filechip { display: none; margin-top: 8px; font: 12px var(--mono); color: var(--muted); }
+
+  .hint { margin-top: 16px; color: var(--faint); font-size: 13px; }
+  .hint b { color: var(--warn); font-weight: 600; }
+  footer { margin-top: 26px; color: var(--faint); font-size: 12px; text-align: center; }
+  code { font-family: var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker"><a href="index.html" style="color:inherit;text-decoration:none">&larr; ois-check home</a></div>
+    <h1>Safety Symbols</h1>
+    <p class="sub">Any input &rarr; the same OIS symbols. Identity asks <i>who are you</i>;
+      this asks <b>is this the same thing it was before?</b> Type below and change one
+      character &mdash; watch every symbol scatter.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="symbols" id="symbols"><span class="placeholder">start typing&hellip;</span></div>
+    <div class="aliases" id="aliases"></div>
+    <div class="rawfp" id="rawfp"></div>
+    <div class="compare" id="compare"></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label class="lbl" for="ta">Input</label>
+      <div class="seg" id="ctx" role="group" aria-label="input context">
+        <button data-ctx="text"   aria-pressed="true">text</button>
+        <button data-ctx="domain" aria-pressed="false">domain</button>
+        <button data-ctx="file"   aria-pressed="false">file</button>
+      </div>
+      <button class="btn ghost" id="rand" type="button">random bytes</button>
+      <button class="btn ghost" id="nudge" type="button" title="flip one character">nudge ↻</button>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <textarea id="ta" spellcheck="false" placeholder="paste a public key, a URL, a release hash, or any text…"></textarea>
+    </div>
+
+    <div class="drop" id="drop">drop a file here to fingerprint its bytes</div>
+    <div class="filechip" id="filechip"></div>
+
+    <div class="row" style="margin-top:16px">
+      <label class="lbl">Pool</label>
+      <div class="seg" id="poolseg" role="group" aria-label="symbol pool">
+        <button data-pool="full"     aria-pressed="false">full · 5,390</button>
+        <button data-pool="clear"    aria-pressed="false">clear · 1,424</button>
+        <button data-pool="distinct" aria-pressed="true">distinct · 827</button>
+      </div>
+      <span class="lbl" id="pooltip" style="color:var(--faint);text-transform:none;letter-spacing:0;font-weight:400">color-only + no confusable variants · recommended</span>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <label class="lbl" for="len">Length</label>
+      <div class="seg" id="len" role="group" aria-label="symbol length">
+        <button data-len="3" aria-pressed="false">3</button>
+        <button data-len="4" aria-pressed="false">4</button>
+        <button data-len="5" aria-pressed="false">5</button>
+        <button data-len="6" aria-pressed="true">6</button>
+        <button data-len="8" aria-pressed="false">8</button>
+      </div>
+      <div class="meter">
+        <span><b id="bits">62</b> bits · pool <b id="pool">0</b></span>
+        <div class="bits-bar"><i id="bitsbar"></i></div>
+      </div>
+    </div>
+
+    <p class="hint">Default is <b>6</b> on the distinct pool (&asymp;58 bits) &mdash; strong enough
+      that an attacker can&rsquo;t cheaply forge a colliding input to make your symbols match theirs.
+      Drop to 3 for casual &ldquo;did it change?&rdquo; checks.</p>
+  </div>
+
+  <footer>Reuses the OIS 5,390-symbol pool &amp; SHA-256 derivation verbatim. No network, no accounts &mdash; runs entirely offline.
+    &nbsp;·&nbsp; <a href="match-demo.html" style="color:var(--accent)">see the &ldquo;match to approve&rdquo; demo &rarr;</a></footer>
+</div>
+
+<script src="pool.js"></script>
+<script src="alias.js"></script>
+<script src="pool-clear.js"></script>
+<script src="alias-clear.js"></script>
+<script src="pool-distinct.js"></script>
+<script src="alias-distinct.js"></script>
+<script>
+(function () {
+  "use strict";
+  // Three pools from the classic scripts above (top-level const is shared across them).
+  var POOLS = {
+    full:     { sym: POOL,          ali: ALIAS,          label: "Full",     tip: "all 5,390 glyphs · max entropy, some font-fragile" },
+    clear:    { sym: POOL_CLEAR,    ali: ALIAS_CLEAR,    label: "Clear",    tip: "emoji + shapes · renders everywhere" },
+    distinct: { sym: POOL_DISTINCT, ali: ALIAS_DISTINCT, label: "Distinct", tip: "color-only + no confusable variants · recommended" },
+  };
+
+  var state = { ctx: "text", length: 6, pool: "distinct", file: null, prev: [] };
+
+  var els = {
+    ta: document.getElementById("ta"),
+    symbols: document.getElementById("symbols"),
+    aliases: document.getElementById("aliases"),
+    rawfp: document.getElementById("rawfp"),
+    compare: document.getElementById("compare"),
+    bits: document.getElementById("bits"),
+    bitsbar: document.getElementById("bitsbar"),
+    pool: document.getElementById("pool"),
+    pooltip: document.getElementById("pooltip"),
+    drop: document.getElementById("drop"),
+    filechip: document.getElementById("filechip"),
+  };
+
+  function readUint32BE(b, o) {
+    return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+  }
+  function hex(bytes, n) {
+    var out = "";
+    for (var i = 0; i < n; i++) out += bytes[i].toString(16).padStart(2, "0");
+    return out;
+  }
+
+  // SHA-256 the input once; map into whichever pool. 32 bytes -> 4 bytes per
+  // position covers length up to 8. Repeats allowed (verification mode).
+  async function digestOf(bytes) {
+    return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  }
+  function indices(digest, length, size) {
+    var idx = [];
+    for (var i = 0; i < length; i++) idx.push(readUint32BE(digest, i * 4) % size);
+    return idx;
+  }
+
+  function inputBytes() {
+    if (state.ctx === "file") return state.file; // Uint8Array or null
+    var t = els.ta.value;
+    if (state.ctx === "domain") t = t.trim().toLowerCase(); // NOTE: real IDNA/punycode deferred
+    return new TextEncoder().encode(t);
+  }
+
+  function bitsFor(len, size) { return len * Math.log2(size); }
+
+  var ORDER = ["full", "clear", "distinct"];
+  function render(digest) {
+    var active = POOLS[state.pool];
+    var idx = indices(digest, state.length, active.sym.length);
+
+    // primary symbols, pop-animate only positions that changed
+    els.symbols.innerHTML = "";
+    for (var i = 0; i < idx.length; i++) {
+      var s = document.createElement("span");
+      s.className = "sym";
+      s.textContent = active.sym[idx[i]];
+      if (state.prev[i] !== idx[i]) s.classList.add("flip");
+      els.symbols.appendChild(s);
+    }
+    state.prev = idx.slice();
+    els.aliases.textContent = idx.map(function (i) { return active.ali[i]; }).join("-");
+    els.rawfp.innerHTML = '<span>sha-256</span> ' + hex(digest, 12) + "…";
+
+    // comparison: same input in the OTHER pools, same length — eyeball render quality
+    var html = "";
+    for (var p = 0; p < ORDER.length; p++) {
+      if (ORDER[p] === state.pool) continue;
+      var o = POOLS[ORDER[p]];
+      var oIdx = indices(digest, state.length, o.sym.length);
+      html += '<div class="crow"><span class="cl">' + o.label + '</span>' +
+        '<span class="cs">' + oIdx.map(function (i) { return o.sym[i]; }).join(" ") + '</span>' +
+        '<span class="cb">' + Math.round(bitsFor(state.length, o.sym.length)) + ' bits</span></div>';
+    }
+    els.compare.innerHTML = html;
+  }
+
+  function showPlaceholder() {
+    els.symbols.innerHTML = '<span class="placeholder">' +
+      (state.ctx === "file" ? "drop a file…" : "start typing…") + "</span>";
+    els.aliases.textContent = "";
+    els.rawfp.textContent = "";
+    els.compare.innerHTML = "";
+    state.prev = [];
+  }
+
+  var token = 0;
+  async function update() {
+    var active = POOLS[state.pool];
+    els.pool.textContent = active.sym.length.toLocaleString();
+    els.pooltip.textContent = active.tip;
+    var b = bitsFor(state.length, active.sym.length);
+    els.bits.textContent = Math.round(b);
+    els.bitsbar.style.width = Math.min(100, (b / 80) * 100) + "%";
+
+    var bytes = inputBytes();
+    if (!bytes || bytes.length === 0) { showPlaceholder(); return; }
+    var my = ++token;
+    var digest = await digestOf(bytes);
+    if (my !== token) return; // a newer input superseded this one
+    render(digest);
+  }
+
+  // --- input wiring ---
+  els.ta.addEventListener("input", update);
+
+  function segHandler(groupId, attr, key, after) {
+    document.getElementById(groupId).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      [].forEach.call(this.querySelectorAll("button"), function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      state[key] = attr === "len" ? parseInt(b.dataset.len, 10) : b.dataset[attr];
+      if (after) after();
+      update();
+    });
+  }
+  segHandler("len", "len", "length");
+  segHandler("poolseg", "pool", "pool", function () { state.prev = []; });
+  segHandler("ctx", "ctx", "ctx", function () {
+    var fileMode = state.ctx === "file";
+    els.ta.style.display = fileMode ? "none" : "";
+    els.drop.style.display = fileMode ? "" : "none";
+    els.filechip.style.display = fileMode && state.file ? "" : "none";
+    state.prev = [];
+  });
+  els.drop.style.display = "none"; // text is default
+
+  document.getElementById("rand").addEventListener("click", function () {
+    var n = 24, a = new Uint8Array(n); crypto.getRandomValues(a);
+    if (state.ctx === "file") { state.file = a; els.filechip.textContent = "random " + n + " bytes"; els.filechip.style.display = ""; }
+    else { els.ta.value = btoa(String.fromCharCode.apply(null, a)).slice(0, 22); }
+    update();
+  });
+
+  document.getElementById("nudge").addEventListener("click", function () {
+    if (state.ctx === "file") { // flip one random byte
+      if (!state.file) return;
+      var f = state.file.slice(); f[Math.floor(Math.random() * f.length)] ^= 0xff;
+      state.file = f; els.filechip.textContent = "nudged (1 byte flipped)";
+    } else {
+      var v = els.ta.value || "x";
+      var pos = Math.floor(Math.random() * v.length);
+      var ch = String.fromCharCode(v.charCodeAt(pos) + 1);
+      els.ta.value = v.slice(0, pos) + ch + v.slice(pos + 1);
+    }
+    update();
+  });
+
+  // file drop + click-to-pick
+  function loadFile(file) {
+    file.arrayBuffer().then(function (buf) {
+      state.file = new Uint8Array(buf);
+      els.filechip.textContent = file.name + " · " + state.file.length.toLocaleString() + " bytes";
+      els.filechip.style.display = "";
+      // auto-switch to file context
+      document.querySelector('#ctx [data-ctx="file"]').click();
+    });
+  }
+  els.drop.addEventListener("click", function () {
+    var inp = document.createElement("input"); inp.type = "file";
+    inp.onchange = function () { if (inp.files[0]) loadFile(inp.files[0]); };
+    inp.click();
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.add("hot"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    els.drop.addEventListener(ev, function (e) { e.preventDefault(); els.drop.classList.remove("hot"); });
+  });
+  els.drop.addEventListener("drop", function (e) {
+    if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+  });
+
+  // seed something so first paint is alive
+  els.ta.value = "https://your-bank.example/login";
+  update();
+})();
+</script>
+</body>
+</html>

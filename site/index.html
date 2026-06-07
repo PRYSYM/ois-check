@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ois-check — verify by eye, not by hex</title>
+<meta name="description" content="ois-check turns any hash into the same handful of curated symbols, so a person can verify by eye what they can't verify by reading hex. Zero-dependency, offline, no accounts." />
+<meta property="og:title" content="ois-check — verify by eye, not by hex" />
+<meta property="og:description" content="Turn any hash into the same handful of symbols. Phishing-resistant login, 'is this really my bank?', verify a download or a call — all offline." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span>ois-check</a>
+    <span class="spacer"></span>
+    <a class="lnk hideable" href="#use-cases">Use cases</a>
+    <a class="lnk hideable" href="#demos">Demos</a>
+    <a class="lnk hideable" href="#dev">Developers</a>
+    <a class="lnk" href="https://github.com/PRYSYM/ois-check">GitHub</a>
+    <button class="theme-btn" id="theme" type="button" aria-label="Toggle light/dark theme">☀</button>
+  </div>
+</nav>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Safety Symbols · part of OIS / PRYSYM</div>
+      <h1 class="title">Verify by <em>eye</em>,<br />not by hex.</h1>
+      <p class="lede">Humans can't compare <span class="mono">a3f9c2&hellip;</span>. They <b>can</b>
+        compare <span class="mono">📱 💈 🐬</span> in half a second. <b>ois-check</b> turns any hash
+        into the same handful of curated symbols — so a person can check what a machine signs.</p>
+      <p class="idline">OIS identity answers <span class="tag">who are you</span>. ois-check answers
+        <span class="tag">is this the same thing it was before?</span> — for a TLS cert, an SSH key,
+        a file, a domain, or a login you're approving. No network, no accounts, no server.</p>
+
+      <div class="cta">
+        <a class="btn primary" href="#demos">Try a live demo <span class="arr">→</span></a>
+        <a class="btn" href="#dev">Developer quickstart</a>
+      </div>
+
+      <!-- live derive centerpiece -->
+      <div class="derive reveal" id="derive">
+        <div class="flow">
+          <span class="step a">your input</span>
+          <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><path d="M0 5h18m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="step">sha-256</span>
+          <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><path d="M0 5h18m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span class="step a">symbols</span>
+        </div>
+        <input class="derive-in" id="hero-in" spellcheck="false" autocomplete="off"
+          aria-label="Type anything to fingerprint it" placeholder="paste a URL, key, or release hash — then change one character" />
+        <div class="symbols" id="hero-sym"></div>
+        <div class="derive-meta">
+          <span class="alias" id="hero-alias"></span>
+          <span class="badge-bits" id="hero-bits"></span>
+        </div>
+        <div class="hashline" id="hero-hash" style="text-align:center;margin-top:10px"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= USE CASES ================= -->
+  <section class="block" id="use-cases">
+    <div class="wrap">
+      <div class="sec-eyebrow reveal">Where it helps</div>
+      <h2 class="sec reveal">Anywhere two fingerprints must be checked by a person.</h2>
+      <p class="sec-lede reveal">Same idea as SSH <span class="mono">randomart</span>, Signal safety
+        numbers, and identicons — but curated, ecosystem-consistent, and tunable.</p>
+
+      <div class="cards">
+        <!-- bank: the killer side-by-side -->
+        <div class="uc bank reveal">
+          <div class="ic">🏦</div>
+          <h3>"Is this really my bank?"</h3>
+          <p>A site's symbol changes the instant its domain does. A lookalike can copy every pixel —
+            it can't copy the symbols.</p>
+          <div class="compare2">
+            <div class="pin real">
+              <div class="dom">🔒 paypal.com</div>
+              <div class="row" id="bank-real"></div>
+            </div>
+            <div class="pin fake">
+              <div class="dom">🎭 paypa1.com</div>
+              <div class="row" id="bank-fake"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- login -->
+        <div class="uc reveal">
+          <div class="ic">🔐</div>
+          <h3>Phishing-resistant login</h3>
+          <p>Your laptop and your phone each derive a code from the connection they actually
+            terminate. Approve only if they match — a proxy can't make both agree.</p>
+          <a class="go" href="webauthn-demo.html">real WebAuthn demo <span>→</span></a>
+        </div>
+
+        <!-- download -->
+        <div class="uc reveal">
+          <div class="ic">📦</div>
+          <h3>Verify a download or release</h3>
+          <p>Read five symbols instead of a 64-character checksum. The release notes show the same
+            glyphs your machine computes.</p>
+          <div class="chip"><span class="cap">openra-release-2.0.tar.gz</span><span id="chip-download"></span></div>
+        </div>
+
+        <!-- call -->
+        <div class="uc reveal">
+          <div class="ic">📞</div>
+          <h3>Verify a call peer</h3>
+          <p>Read five emoji aloud instead of sixty digits. If the symbols on both screens match,
+            no one is sitting in the middle.</p>
+          <div class="chip"><span class="cap">this session</span><span id="chip-call"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEMOS ================= -->
+  <section class="block" id="demos">
+    <div class="wrap">
+      <div class="sec-eyebrow reveal">Try it now</div>
+      <h2 class="sec reveal">Three demos. Nothing to install.</h2>
+      <p class="sec-lede reveal">Everything runs in your browser — no data leaves the page.</p>
+
+      <div class="demos">
+        <a class="demo reveal" href="playground.html">
+          <div class="tag">Playground</div>
+          <h3>The avalanche effect</h3>
+          <p>Type anything, change one character, and watch every symbol scatter. Switch pools and
+            lengths to feel the entropy.</p>
+          <span class="play">open playground <span class="arr">→</span></span>
+        </a>
+        <a class="demo reveal" href="match-demo.html">
+          <div class="tag">Match to approve</div>
+          <h3>Why a proxy loses</h3>
+          <p>A simulated phishing proxy tries to sit between your devices. The two codes diverge —
+            so you don't approve.</p>
+          <span class="play">open match demo <span class="arr">→</span></span>
+        </a>
+        <a class="demo real reveal" href="webauthn-demo.html">
+          <div class="tag">Real WebAuthn</div>
+          <h3>A passkey signs it</h3>
+          <p>A genuine P-256 passkey signs an origin + challenge; the code is derived from those
+            signed bytes and verified live.</p>
+          <span class="play">open webauthn demo <span class="arr">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DEVELOPERS ================= -->
+  <section class="block" id="dev">
+    <div class="wrap">
+      <div class="sec-eyebrow reveal">For developers</div>
+      <h2 class="sec reveal">A zero-dependency library + CLI.</h2>
+      <p class="sec-lede reveal">Pure Web Crypto. Runs in the browser and in Node with no
+        dependencies. Conformance vectors ship in the repo.</p>
+
+      <div class="dev">
+        <pre class="code reveal"><span class="c"># fingerprint a domain, a file, or anything from the shell</span>
+node packages/cli/bin/ois-check.js <span class="k">-c</span> domain example.com
+node packages/cli/bin/ois-check.js ./release.tar.gz
+
+<span class="c">// or the library</span>
+<span class="k">import</span> { check } <span class="k">from</span> <span class="s">"@ois/check"</span>;
+
+<span class="k">await</span> check(<span class="s">"https://example.com"</span>, { context: <span class="s">"domain"</span> });
+<span class="c">//→ { symbols: "🍼-🍩-🤥-🏺-💷-📿",</span>
+<span class="c">//    alias: "baby-doughnut-…", bits: 58.2,</span>
+<span class="c">//    pool: "distinct", length: 6 }</span></pre>
+
+        <div class="dev-notes reveal">
+          <div class="n"><span class="b">01</span><p><b>Offline by design.</b> No network, no telemetry,
+            no accounts. A single user gets full value with zero infrastructure.</p></div>
+          <div class="n"><span class="b">02</span><p><b>Tunable assurance.</b> Length 3 for casual
+            "did it change?", length 6 (~58 bits) for adversarial verification.</p></div>
+          <div class="n"><span class="b">03</span><p><b>Specs + vectors.</b> The canonical
+            input-per-context rules and cross-implementation test vectors live in the repo.</p></div>
+        </div>
+      </div>
+
+      <details class="more reveal">
+        <summary>Install &amp; run the tests</summary>
+        <div class="body">
+          <pre class="code"><span class="c"># from a clone of github.com/PRYSYM/ois-check</span>
+npm install            <span class="c"># links the workspace, installs vitest</span>
+npm test               <span class="c"># unit tests + conformance vectors (incl. demo pool-sync)</span>
+
+<span class="c"># preview this site locally</span>
+cd site &amp;&amp; python -m http.server 8000   <span class="c"># http://localhost:8000</span></pre>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= POOLS ================= -->
+  <section class="block" id="pools">
+    <div class="wrap">
+      <div class="sec-eyebrow reveal">The three pools</div>
+      <h2 class="sec reveal">Render reliably, or maximize entropy — your call.</h2>
+      <p class="sec-lede reveal">Each pool is a strict refinement of the last
+        (<span class="mono">distinct ⊂ clear ⊂ full</span>). The default trades a little entropy for
+        symbols that render identically everywhere and can't be confused for one another.</p>
+
+      <div class="reveal" style="overflow-x:auto">
+        <table class="pools">
+          <thead><tr><th>Pool</th><th>Size</th><th>Character</th><th>bits @ len 6</th></tr></thead>
+          <tbody>
+            <tr><td class="name">full</td><td class="num">5,390</td><td>every OIS glyph; max entropy, some font-fragile</td><td class="num">74.4</td></tr>
+            <tr><td class="name">clear</td><td class="num">1,424</td><td>only reliably-rendering Unicode blocks</td><td class="num">62.9</td></tr>
+            <tr class="rec"><td class="name">distinct<span class="pill">default</span></td><td class="num">827</td><td>color-only + no confusable variants</td><td class="num">58.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="col">
+      <span class="brand-sm">🛡️ ois-check</span>
+      <p class="fine">Reuses the Open Identity Symbols pool &amp; SHA-256 derivation verbatim,
+        pointed at non-identity inputs. MIT licensed.</p>
+    </div>
+    <div class="col">
+      <span class="h">Project</span>
+      <a href="https://github.com/PRYSYM/ois-check">GitHub repo</a>
+      <a href="https://github.com/PRYSYM/ois-check/blob/main/specs/derivation.md">Derivation spec</a>
+      <a href="https://github.com/PRYSYM/ois-check/blob/main/specs/check-input.md">Input spec</a>
+    </div>
+    <div class="col">
+      <span class="h">Demos</span>
+      <a href="playground.html">Playground</a>
+      <a href="match-demo.html">Match to approve</a>
+      <a href="webauthn-demo.html">Real WebAuthn</a>
+    </div>
+    <div class="col">
+      <span class="h">Ecosystem</span>
+      <a href="https://github.com/PRYSYM">PRYSYM</a>
+      <a href="https://github.com/PRYSYM/open-identity-symbols">Open Identity Symbols</a>
+    </div>
+  </div>
+</footer>
+
+<script src="pool-distinct.js"></script>
+<script src="alias-distinct.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ois-check · WebAuthn-bound match</title>
+<style>
+  :root {
+    --bg:#0b0d12; --panel:#14171f; --panel-2:#1b1f29; --line:#262b37;
+    --ink:#e8ecf4; --muted:#8a93a6; --faint:#5b6577; --accent:#7cf5c4; --accent-dim:#2f6b57;
+    --good:#57d98a; --good-bg:#102017; --good-line:#234d35;
+    --bad:#ff6b7a; --bad-bg:#221115; --bad-line:#5a2730; --warn:#ffb86b;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:32px 20px 80px; }
+  .wrap { width:100%; max-width:760px; }
+  a { color:var(--accent); }
+  code { font-family:var(--mono); color:var(--muted); background:var(--bg); padding:1px 5px; border-radius:5px; }
+
+  .kicker { font:600 11px/1 var(--mono); letter-spacing:.22em; text-transform:uppercase; color:var(--accent-dim); }
+  h1 { font-size:26px; margin:8px 0 4px; font-weight:650; letter-spacing:-.01em; }
+  .sub { color:var(--muted); font-size:14px; max-width:66ch; }
+  .sub b { color:var(--ink); }
+
+  .guard { display:none; margin:16px 0; background:var(--bad-bg); border:1px solid var(--bad-line);
+    color:#ffd2d6; border-radius:12px; padding:14px 16px; font-size:14px; line-height:1.7; }
+  .guard code { color:#ffd2d6; }
+
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:14px; }
+  .step h2 { margin:0 0 4px; font-size:15px; font-weight:650; display:flex; align-items:center; gap:9px; }
+  .step h2 .n { width:22px; height:22px; border-radius:7px; background:var(--panel-2); border:1px solid var(--line);
+    display:inline-flex; align-items:center; justify-content:center; font:700 12px var(--mono); color:var(--accent); }
+  .step p.lead { margin:2px 0 14px 31px; color:var(--muted); font-size:13.5px; }
+
+  .btn { border:1px solid var(--line); background:var(--panel-2); color:var(--ink); cursor:pointer;
+    padding:10px 18px; border-radius:9px; font:650 14px system-ui; margin-left:31px; }
+  .btn:hover { border-color:var(--accent-dim); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+
+  .note { margin:14px 0 0 31px; font-size:14px; color:var(--muted); min-height:1.2em; }
+  .note.ok { color:var(--good); } .note.bad { color:var(--bad); }
+  .note .big { font-size:22px; letter-spacing:.06em; }
+  .note .words { display:block; font:500 12px var(--mono); color:var(--accent); margin-top:4px; }
+
+  .bind { margin:16px 0 0 31px; padding:14px; background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line); border-radius:12px; }
+  .bind .lbl { font:600 10px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+  .bind .o { font:12px var(--mono); color:var(--ink); margin:4px 0 10px; }
+  .bind .code { font-size:30px; letter-spacing:.08em; }
+
+  .attacker-row { display:none; align-items:center; gap:10px; margin:16px 0 0 31px; }
+  .switch { font-size:14px; color:var(--ink); display:inline-flex; align-items:center; gap:9px; cursor:pointer; }
+  .switch input { width:16px; height:16px; accent-color:var(--bad); }
+
+  .attacker-box { margin:12px 0 0 31px; }
+  .attacker-box.live { padding:14px; background:var(--bad-bg); border:1px solid var(--bad-line); border-radius:12px; }
+  .arow { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; padding:5px 0; }
+  .arow .al { font:600 10px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--faint); min-width:92px; }
+  .arow .ao { font:12px var(--mono); color:var(--ink); }
+  .arow .ao.bad { color:var(--bad); }
+  .arow .acode { font-size:21px; letter-spacing:.05em; }
+  .arow .acode.bad { filter:saturate(.6); }
+  .averdict { margin-top:10px; padding-top:10px; border-top:1px solid var(--bad-line); font-size:13px; color:#ffd2d6; }
+  .averdict b { color:#fff; } .averdict code { color:#ffd2d6; }
+
+  .env { margin-top:18px; color:var(--faint); font-size:12px; }
+  footer { margin-top:24px; color:var(--faint); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker"><a href="index.html" style="color:inherit;text-decoration:none">&larr; ois-check home</a></div>
+  <h1>WebAuthn-bound match</h1>
+  <p class="sub">The <a href="match-demo.html">other demo</a> <i>simulated</i> the channel key. This one is
+    <b>real</b>: a genuine passkey signs an origin + challenge, and the symbol code is derived from those
+    signed bytes. Tamper the origin (as a phishing proxy must) and the code diverges <b>and</b> the
+    signature fails — verified live in your browser.</p>
+
+  <div class="guard" id="guard"></div>
+
+  <div class="step">
+    <h2><span class="n">1</span> Create a passkey</h2>
+    <p class="lead">Makes a real P-256 passkey on this device. We show its OIS identity (full pool, 3 symbols).</p>
+    <button class="btn" id="create">Create passkey</button>
+    <div class="note" id="create-status"></div>
+  </div>
+
+  <div class="step">
+    <h2><span class="n">2</span> Approve a sign-in</h2>
+    <p class="lead">Runs a real WebAuthn assertion over a fresh challenge, verifies the signature, and derives
+      the 6-symbol binding code from the <b>signed origin + challenge + public key</b>.</p>
+    <button class="btn" id="approve" disabled>Approve sign-in</button>
+    <div class="note" id="approve-status"></div>
+
+    <div class="bind" id="bind" style="display:block">
+      <div class="lbl">Signed origin</div>
+      <div class="o" id="bind-origin">—</div>
+      <div class="lbl">Binding code</div>
+      <div class="code" id="bind-code">—</div>
+    </div>
+
+    <div class="attacker-row" id="attacker-row">
+      <label class="switch"><input type="checkbox" id="attacker" />
+        Simulate a phishing proxy (tamper the signed origin)</label>
+    </div>
+    <div class="attacker-box" id="attacker-box"></div>
+  </div>
+
+  <div class="env">This page's origin: <code id="origin-now">—</code> &nbsp;·&nbsp; binding spec <code>OIS-CHECK-bind-v0</code> &nbsp;·&nbsp; distinct pool, length 6 (~58 bits)</div>
+  <footer>Must be served over http(s) — WebAuthn refuses <code>file://</code>.
+    &nbsp;·&nbsp; <a href="playground.html">playground</a> &nbsp;·&nbsp; <a href="match-demo.html">simulated match demo</a></footer>
+</div>
+
+<script src="pool.js"></script>
+<script src="alias.js"></script>
+<script src="pool-distinct.js"></script>
+<script src="alias-distinct.js"></script>
+<script src="webauthn-demo.js"></script>
+</body>
+</html>
