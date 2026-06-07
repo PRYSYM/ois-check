@@ -1,0 +1,31 @@
+{
+  "name": "@ois/check",
+  "version": "0.1.0",
+  "description": "Human-readable visual fingerprints — turn any hash into curated OIS symbols for eyeball verification.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "keywords": [
+    "ois",
+    "fingerprint",
+    "visual-hash",
+    "safety-numbers",
+    "verification",
+    "webauthn",
+    "passkey",
+    "anti-phishing"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "vitest": "^2.1.0"
+  }
+}

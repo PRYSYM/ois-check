@@ -1,0 +1,13 @@
+{
+  "name": "ois-check-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "ois-check — human-readable visual fingerprints from the OIS symbol pool.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  },
+  "license": "MIT"
+}
